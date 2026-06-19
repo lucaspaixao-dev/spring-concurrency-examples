@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrowB" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowR" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="940" height="640" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+  <text x="470" y="40" text-anchor="middle" font-size="23" font-weight="700" fill="#0f172a">Pessimistic Lock — concurrent withdrawals on the same wallet</text>
+  <text x="470" y="66" text-anchor="middle" font-size="14" fill="#64748b">Balance starts at 100. Two transactions try to withdraw 100 at the same time.</text>
+
+  <!-- Lifelines -->
+  <!-- Tx A -->
+  <rect x="90" y="90" width="190" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="185" y="115" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Transaction A</text>
+  <line x1="185" y1="130" x2="185" y2="600" stroke="#93c5fd" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <!-- Wallet row -->
+  <rect x="375" y="90" width="190" height="40" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <text x="470" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">wallets row</text>
+  <text x="470" y="124" text-anchor="middle" font-size="11" fill="#475569">id = 123</text>
+  <line x1="470" y1="130" x2="470" y2="600" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <!-- Tx B -->
+  <rect x="660" y="90" width="190" height="40" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="755" y="115" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">Transaction B</text>
+  <line x1="755" y1="130" x2="755" y2="600" stroke="#fca5a5" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <!-- Step 1: A locks row -->
+  <line x1="185" y1="165" x2="462" y2="165" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowB)"/>
+  <text x="320" y="158" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a8a">SELECT … FOR UPDATE → locks row, reads 100</text>
+
+  <!-- Lock badge on row -->
+  <rect x="430" y="178" width="80" height="24" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+  <text x="470" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">🔒 LOCKED</text>
+
+  <!-- Step 2: B tries to lock, blocks -->
+  <line x1="755" y1="230" x2="478" y2="230" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowR)"/>
+  <text x="620" y="223" text-anchor="middle" font-size="12.5" font-weight="600" fill="#991b1b">SELECT … FOR UPDATE (same row)</text>
+
+  <!-- B waiting block -->
+  <rect x="690" y="245" width="130" height="120" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.4"/>
+  <text x="755" y="270" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a3412">⏳ BLOCKED</text>
+  <text x="755" y="292" text-anchor="middle" font-size="11" fill="#7c2d12">waits for the</text>
+  <text x="755" y="308" text-anchor="middle" font-size="11" fill="#7c2d12">lock to be</text>
+  <text x="755" y="324" text-anchor="middle" font-size="11" fill="#7c2d12">released</text>
+  <text x="755" y="348" text-anchor="middle" font-size="11" fill="#7c2d12">(no busy loop)</text>
+
+  <!-- Step 3: A debits & commits -->
+  <line x1="185" y1="290" x2="462" y2="290" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowB)"/>
+  <text x="315" y="283" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a8a">UPDATE balance = 100 − 100 = 0</text>
+
+  <line x1="185" y1="330" x2="462" y2="330" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowB)"/>
+  <text x="300" y="323" text-anchor="middle" font-size="12.5" font-weight="600" fill="#16a34a">COMMIT ✓ (lock released)</text>
+
+  <!-- balance now 0 badge -->
+  <rect x="418" y="343" width="104" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+  <text x="470" y="360" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">balance = 0</text>
+
+  <!-- Step 4: B proceeds, reads 0 -->
+  <line x1="478" y1="408" x2="747" y2="408" stroke="#475569" stroke-width="2" marker-end="url(#arrowR)"/>
+  <text x="620" y="401" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">lock acquired → reads balance = 0</text>
+
+  <!-- B rejected -->
+  <rect x="640" y="430" width="230" height="56" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="755" y="453" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">Validation fails ✗</text>
+  <text x="755" y="472" text-anchor="middle" font-size="11.5" fill="#7f1d1d">"Insufficient balance" → withdrawal rejected</text>
+
+  <!-- Outcome bar -->
+  <rect x="90" y="520" width="760" height="86" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="470" y="548" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Outcome</text>
+  <text x="470" y="572" text-anchor="middle" font-size="12.5" fill="#334155">Exactly 1 withdrawal succeeds, 1 is rejected, final balance = 0.</text>
+  <text x="470" y="592" text-anchor="middle" font-size="12.5" fill="#334155">No lost update, no overdraft — the DB serializes both transactions on the same row.</text>
+</svg>

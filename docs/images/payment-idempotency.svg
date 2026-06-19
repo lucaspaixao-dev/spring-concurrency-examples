@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 710" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="710" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+  <text x="480" y="40" text-anchor="middle" font-size="23" font-weight="700" fill="#0f172a">Duplicate-payment handling — idempotency key</text>
+  <text x="480" y="66" text-anchor="middle" font-size="14" fill="#64748b">Two requests carry the SAME Idempotency-Key. The unique constraint lets only one win.</text>
+
+  <!-- Requests -->
+  <rect x="150" y="86" width="250" height="54" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+  <text x="275" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Request #1</text>
+  <text x="275" y="127" text-anchor="middle" font-size="11.5" fill="#475569">POST /payments · Key: abc-123</text>
+
+  <rect x="560" y="86" width="250" height="54" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+  <text x="685" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Request #2</text>
+  <text x="685" y="127" text-anchor="middle" font-size="11.5" fill="#475569">POST /payments · Key: abc-123</text>
+
+  <!-- INSERT box -->
+  <rect x="255" y="172" width="450" height="66" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <text x="480" y="197" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">INSERT … ON CONFLICT (idempotency_key) DO NOTHING</text>
+  <text x="480" y="218" text-anchor="middle" font-size="12" fill="#475569">atomic — the UNIQUE key guarantees a single winner</text>
+
+  <line x1="275" y1="140" x2="385" y2="170" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="685" y1="140" x2="575" y2="170" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="480" y1="238" x2="480" y2="262" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- Decision diamond -->
+  <polygon points="480,262 600,302 480,342 360,302" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.6"/>
+  <text x="480" y="298" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">rows created</text>
+  <text x="480" y="316" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">== 1 ?</text>
+
+  <!-- Branch labels / connectors -->
+  <polyline points="360,302 250,302 250,356" fill="none" stroke="#16a34a" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="300" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">YES — first writer</text>
+
+  <polyline points="600,302 730,302 730,356" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="688" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">NO — duplicate</text>
+
+  <!-- LEFT branch (green) -->
+  <rect x="100" y="358" width="300" height="50" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+  <text x="250" y="388" text-anchor="middle" font-size="12.5" font-weight="600" fill="#166534">Row created → status = PROCESSING</text>
+
+  <rect x="100" y="430" width="300" height="50" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+  <text x="250" y="460" text-anchor="middle" font-size="12.5" font-weight="600" fill="#166534">Charge the payment gateway</text>
+
+  <rect x="100" y="502" width="300" height="50" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+  <text x="250" y="532" text-anchor="middle" font-size="12.5" font-weight="600" fill="#166534">status = COMPLETED → save</text>
+
+  <rect x="100" y="574" width="300" height="54" rx="9" fill="#16a34a"/>
+  <text x="250" y="598" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">200 OK</text>
+  <text x="250" y="616" text-anchor="middle" font-size="11.5" fill="#dcfce7">charged exactly once</text>
+
+  <line x1="250" y1="408" x2="250" y2="428" stroke="#16a34a" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="250" y1="480" x2="250" y2="500" stroke="#16a34a" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="250" y1="552" x2="250" y2="572" stroke="#16a34a" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- RIGHT branch (amber/duplicate) -->
+  <rect x="570" y="358" width="320" height="50" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+  <text x="730" y="382" text-anchor="middle" font-size="12.5" font-weight="600" fill="#92400e">Conflict → load existing payment</text>
+  <text x="730" y="399" text-anchor="middle" font-size="11" fill="#a16207">findByIdempotencyKey(key)</text>
+
+  <line x1="730" y1="408" x2="730" y2="428" stroke="#d97706" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <rect x="570" y="430" width="320" height="198" rx="10" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.4"/>
+  <text x="730" y="456" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c1917">Return based on the stored status</text>
+
+  <!-- status PROCESSING -->
+  <rect x="590" y="472" width="280" height="64" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+  <text x="730" y="494" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">status = PROCESSING</text>
+  <text x="730" y="513" text-anchor="middle" font-size="11.5" fill="#7f1d1d">409 Conflict</text>
+  <text x="730" y="528" text-anchor="middle" font-size="11" fill="#7f1d1d">PaymentInProgressException</text>
+
+  <!-- status COMPLETED/FAILED -->
+  <rect x="590" y="548" width="280" height="64" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="730" y="570" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">status = COMPLETED / FAILED</text>
+  <text x="730" y="589" text-anchor="middle" font-size="11.5" fill="#1e40af">200 OK — return stored payment</text>
+  <text x="730" y="604" text-anchor="middle" font-size="11" fill="#1e40af">(no second charge)</text>
+
+  <!-- footer note -->
+  <text x="480" y="672" text-anchor="middle" font-size="12.5" fill="#475569">A partial unique index on (id) WHERE status = 'COMPLETED' adds a second guard against a duplicate COMPLETED row.</text>
+</svg>
